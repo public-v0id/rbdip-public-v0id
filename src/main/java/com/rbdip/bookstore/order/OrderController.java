@@ -1,3 +1,4 @@
+
 package com.rbdip.bookstore.order;
 
 import java.util.List;
@@ -13,14 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class OrderController {
 
     private final OrderService orderService;
-    private final OrderRepository orderRepository;
-    private final OrderItemRepository orderItemRepository;
 
-    public OrderController(
-            OrderService orderService, OrderRepository orderRepository, OrderItemRepository orderItemRepository) {
+    public OrderController(OrderService orderService) {
         this.orderService = orderService;
-        this.orderRepository = orderRepository;
-        this.orderItemRepository = orderItemRepository;
     }
 
     @PostMapping("/orders")
@@ -32,20 +28,7 @@ public class OrderController {
 
     @GetMapping("/orders")
     public List<Map<String, Object>> listOrders() {
-        List<Order> orders = orderRepository.findAll();
-        return orders.stream()
-                .map(order -> {
-                    // N+1: отдельный запрос на позиции для каждого заказа вместо
-                    // одного JOIN FETCH / batch-запроса. Цель для ЛР4.
-                    List<OrderItem> items = orderItemRepository.findByOrderId(order.getId());
-                    return Map.<String, Object>of(
-                            "id", order.getId(),
-                            "customerFullName", order.getCustomerFullName(),
-                            "status", order.getStatus(),
-                            "items", items.stream()
-                                    .map(i -> Map.of("productName", i.getProductName(), "quantity", i.getQuantity()))
-                                    .toList());
-                })
-                .toList();
+        return orderService.listOrders();
     }
 }
+

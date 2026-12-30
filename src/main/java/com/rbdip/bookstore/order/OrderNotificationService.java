@@ -5,8 +5,11 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class OrderNotificationService {
-
-    public void sendConfirmation(String customerName, Long orderId, BigDecimal total) {
+    @SuppressWarnings("PMD.SystemPrintln")
+    public void sendConfirmation(
+            String customerName,
+            Long orderId,
+            BigDecimal total) {
         System.out.printf(
                 "[email] Dear %s, your order #%d for %s has been placed.%n",
                 customerName,
